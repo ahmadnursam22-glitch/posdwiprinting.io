@@ -12,6 +12,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- SheetJS for Excel Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <!-- html2canvas for Download Nota JPG -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -154,70 +156,75 @@
       
       <!-- 1. DASHBOARD VIEW -->
       <section id="view-dashboard" class="space-y-6 fade-in">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-electric-600 rounded-3xl p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-bold text-navy-800">Dashboard</h1>
-            <p class="text-sm text-slate-500" id="dash-subtitle">Ringkasan performa usaha hari ini</p>
+            <p class="text-xs font-semibold uppercase tracking-widest text-blue-200">Ringkasan Arus Kas & Operasional</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Dashboard</h1>
+            <p class="text-sm text-blue-100/80 mt-0.5" id="dash-subtitle">Omzet & arus kas tercatat sesuai pembayaran aktual per akun</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openExpenseModal()" class="px-4 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+            <button onclick="openExpenseModal()" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 backdrop-blur text-white rounded-xl text-sm font-semibold flex items-center gap-2 transition border border-white/20">
               <i data-lucide="minus-circle" class="w-4 h-4"></i> Catat Pengeluaran
             </button>
-            <button onclick="refreshData()" class="p-2 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition" title="Sinkronisasi">
-              <i data-lucide="refresh-cw" class="w-4 h-4 text-slate-600"></i>
+            <button onclick="refreshData()" class="p-2.5 bg-white text-navy-800 rounded-xl hover:bg-blue-50 transition shadow" title="Sinkronisasi">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
         <!-- STAT CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="card-modern p-5 rounded-2xl relative overflow-hidden">
             <div class="flex justify-between items-start">
               <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase">Omzet Hari Ini</p>
-                <h3 class="text-2xl font-bold text-navy-800 mt-1" id="stat-omzet">Rp 0</h3>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Omzet Hari Ini</p>
+                <h3 class="text-2xl font-extrabold text-navy-800 mt-1" id="stat-omzet">Rp 0</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Tunai + DP + Pelunasan aktual</p>
               </div>
-              <div class="p-3 bg-blue-50 text-electric-500 rounded-xl"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+              <div class="p-3 bg-gradient-to-br from-blue-500 to-electric-600 text-white rounded-2xl shadow-lg shadow-blue-500/25"><i data-lucide="wallet" class="w-5 h-5"></i></div>
             </div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="card-modern p-5 rounded-2xl relative overflow-hidden">
             <div class="flex justify-between items-start">
               <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase">Pengeluaran Hari Ini</p>
-                <h3 class="text-2xl font-bold text-rose-600 mt-1" id="stat-expense">Rp 0</h3>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Pengeluaran Hari Ini</p>
+                <h3 class="text-2xl font-extrabold text-rose-600 mt-1" id="stat-expense">Rp 0</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Total kas keluar</p>
               </div>
-              <div class="p-3 bg-rose-50 text-rose-500 rounded-xl"><i data-lucide="trending-down" class="w-5 h-5"></i></div>
+              <div class="p-3 bg-gradient-to-br from-rose-500 to-pink-600 text-white rounded-2xl shadow-lg shadow-rose-500/25"><i data-lucide="trending-down" class="w-5 h-5"></i></div>
             </div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="card-modern p-5 rounded-2xl relative overflow-hidden">
             <div class="flex justify-between items-start">
               <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase">Pendapatan Bersih</p>
-                <h3 class="text-2xl font-bold text-emerald-600 mt-1" id="stat-net">Rp 0</h3>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Arus Kas Bersih</p>
+                <h3 class="text-2xl font-extrabold text-emerald-600 mt-1" id="stat-net">Rp 0</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Omzet dikurangi pengeluaran</p>
               </div>
-              <div class="p-3 bg-emerald-50 text-emerald-500 rounded-xl"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+              <div class="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl shadow-lg shadow-emerald-500/25"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
             </div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="card-modern p-5 rounded-2xl relative overflow-hidden">
             <div class="flex justify-between items-start">
               <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase">Pesanan Diproses</p>
-                <h3 class="text-2xl font-bold text-amber-600 mt-1" id="stat-process">0</h3>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Pesanan Diproses</p>
+                <h3 class="text-2xl font-extrabold text-amber-600 mt-1" id="stat-process">0</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Antri & dalam proses</p>
               </div>
-              <div class="p-3 bg-amber-50 text-amber-500 rounded-xl"><i data-lucide="clock" class="w-5 h-5"></i></div>
+              <div class="p-3 bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-2xl shadow-lg shadow-amber-500/25"><i data-lucide="clock" class="w-5 h-5"></i></div>
             </div>
           </div>
         </div>
 
         <!-- CHART & RECENT TRANSACTIONS -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-            <h3 class="font-bold text-navy-800 mb-4">Grafik Penjualan (7 Hari Terakhir)</h3>
+          <div class="lg:col-span-2 card-modern p-5 rounded-2xl">
+            <h3 class="font-bold text-navy-800 mb-4">Grafik Arus Kas Masuk (7 Hari Terakhir)</h3>
             <div class="h-64 relative">
               <canvas id="salesChart"></canvas>
             </div>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+          <div class="card-modern p-5 rounded-2xl flex flex-col">
             <h3 class="font-bold text-navy-800 mb-4">Transaksi Terbaru</h3>
             <div id="recent-transactions" class="space-y-2.5 overflow-y-auto max-h-64 flex-1"></div>
           </div>
@@ -241,6 +248,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-24 font-semibold text-slate-500 shrink-0">Pelanggan</span>
                 <input type="text" id="cart-customer" placeholder="UMUM" list="customer-datalist" class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold text-navy-800 focus:ring-2 focus:ring-electric-500 outline-none">
+                <button type="button" onclick="openNewCustomerModal()" title="Simpan Pelanggan Baru" class="px-2.5 py-1.5 bg-electric-500 hover:bg-electric-600 text-white rounded-xl text-xs font-bold shrink-0">+ Baru</button>
                 <datalist id="customer-datalist"></datalist>
               </div>
               <div class="flex items-center gap-2">
@@ -305,7 +313,7 @@
                     <option value="Tunai">Tunai (Cash)</option>
                     <option value="QRIS">QRIS</option>
                     <option value="DP">DP (Uang Muka)</option>
-                    <option value="Piutang">Piutang</option>
+                    <option value="Belum Lunas">Belum Lunas</option>
                   </select>
                 </div>
                 <div>
@@ -436,9 +444,9 @@
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div><label class="text-xs text-slate-500">Harga / m² (Rp)</label><input type="number" id="bn-price" oninput="calcBanner()" value="25000" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
-        <div><label class="text-xs text-slate-500">Jasa Desain (Rp)</label><input type="number" id="bn-design" oninput="calcBanner()" value="0" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+        <div><label class="text-xs text-slate-500">Qty</label><input type="number" id="bn-qty" oninput="calcBanner()" value="1" min="1" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
       </div>
-      <div><label class="text-xs text-slate-500">Qty</label><input type="number" id="bn-qty" oninput="calcBanner()" value="1" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
+      <div><label class="text-xs text-slate-500">Jasa Desain (Rp)</label><input type="number" id="bn-design" oninput="calcBanner()" value="0" class="w-full px-3 py-2 border rounded-xl text-sm"></div>
       <div class="p-3 bg-blue-50 rounded-xl text-sm">
         <div class="flex justify-between"><span>Luas dihitung:</span><span id="bn-area-disp" class="font-bold">1 m²</span></div>
         <div class="flex justify-between text-electric-600 font-bold mt-1"><span>Total (bulat Rp5.000):</span><span id="bn-total-disp">Rp 25.000</span></div>
@@ -475,8 +483,43 @@
       <h3 class="text-base font-bold text-center text-navy-800">Preview Nota 55 mm</h3>
       <div id="thermal-receipt-area" class="receipt-preview"></div>
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="window.print()" class="py-2.5 bg-navy-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> Print Browser</button>
-        <button onclick="closeModal('modal-receipt')" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold">Tutup</button>
+        <button onclick="window.print()" class="py-2.5 bg-navy-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> Print 55mm</button>
+        <button onclick="printBluetoothThermal()" class="py-2.5 bg-electric-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="bluetooth" class="w-4 h-4"></i> Bluetooth 55mm</button>
+        <button onclick="downloadReceiptJPG()" class="py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="image" class="w-4 h-4"></i> Download JPG</button>
+        <button onclick="closeModal('modal-receipt')" class="py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SIMPAN PELANGGAN BARU -->
+  <div id="modal-customer" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 space-y-4">
+      <h3 class="text-lg font-bold text-navy-800">Simpan Pelanggan Baru</h3>
+      <input type="text" id="cust-new-name" placeholder="Nama Pelanggan" class="w-full px-3 py-2 border rounded-xl text-sm">
+      <input type="text" id="cust-new-phone" placeholder="Nomor WhatsApp (opsional)" class="w-full px-3 py-2 border rounded-xl text-sm">
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-customer')" class="px-4 py-2 text-sm text-slate-600">Batal</button>
+        <button onclick="submitNewCustomer()" class="px-4 py-2 bg-electric-500 text-white rounded-xl text-sm font-semibold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT PESANAN -->
+  <div id="modal-edit-order" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 space-y-4">
+      <h3 class="text-lg font-bold text-navy-800">Edit Pesanan</h3>
+      <input type="hidden" id="edit-order-id">
+      <div>
+        <label class="text-xs text-slate-500">Nama Pelanggan</label>
+        <input type="text" id="edit-order-customer" class="w-full px-3 py-2 border rounded-xl text-sm">
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Catatan</label>
+        <input type="text" id="edit-order-notes" class="w-full px-3 py-2 border rounded-xl text-sm">
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-edit-order')" class="px-4 py-2 text-sm text-slate-600">Batal</button>
+        <button onclick="submitEditOrder()" class="px-4 py-2 bg-electric-500 text-white rounded-xl text-sm font-semibold">Simpan</button>
       </div>
     </div>
   </div>
@@ -549,7 +592,10 @@
       users: [],
       cart: [],
       currentOrderTab: 'Semua',
-      chartInstance: null
+      chartInstance: null,
+      lastReceiptTrx: null,
+      collapsedDates: {},
+      unpaidCollapsed: false
     };
 
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -737,9 +783,31 @@
 
     function renderDashboard() {
       const today = new Date().toISOString().slice(0, 10);
-      const todayOmzet = STATE.transactions
-        .filter(t => String(t.date).slice(0, 10) === today)
-        .reduce((s, t) => s + Number(t.recognizedRevenue || 0), 0);
+      const isAdmin = STATE.user && STATE.user.role === 'ADMIN';
+      // Arus kas akurat: hitung pembayaran aktual sesuai akun (DP di akun pembuat DP, Pelunasan di akun yang memproses AMBIL)
+      const calcCashInForDate = (dateKey) => {
+        return STATE.transactions.reduce((sum, t) => {
+          let totalIn = 0;
+          const tDate = String(t.date || '').slice(0, 10);
+          const takenDate = String(t.takenAt || '').slice(0, 10);
+          const dpAmt = Number(t.dpAmount || 0);
+          const settlementAmt = Number(t.settlementAmount || 0);
+          if (t.paymentMethod === 'Tunai') {
+            if (tDate === dateKey && (isAdmin || t.cashierId === STATE.user.id)) totalIn += Number(t.total || 0);
+          } else if (t.paymentMethod === 'DP') {
+            if (tDate === dateKey && (isAdmin || t.dpById === STATE.user.id || t.cashierId === STATE.user.id)) totalIn += dpAmt;
+            if (takenDate === dateKey && settlementAmt > 0 && (isAdmin || t.takenById === STATE.user.id)) totalIn += settlementAmt;
+          } else {
+            // QRIS / Belum Lunas diakui saat tombol AMBIL ditekan
+            if (takenDate === dateKey && Number(t.recognizedRevenue || 0) > 0 && (isAdmin || t.takenById === STATE.user.id)) {
+              totalIn += Number(t.settlementAmount || t.recognizedRevenue || 0);
+            }
+          }
+          return sum + totalIn;
+        }, 0);
+      };
+
+      const todayOmzet = calcCashInForDate(today);
       const todayExp = STATE.expenses
         .filter(e => String(e.date).slice(0, 10) === today)
         .reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -751,7 +819,7 @@
       document.getElementById('stat-process').textContent = inProcess;
 
       document.getElementById('recent-transactions').innerHTML = STATE.transactions.slice(0, 6).map(t => `
-        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
           <div>
             <p class="text-xs font-bold text-navy-800">${t.invoiceNo} • ${t.customerName}</p>
             <p class="text-[11px] text-slate-500">${t.paymentMethod} • ${t.status}</p>
@@ -767,10 +835,7 @@
         d.setDate(d.getDate() - i);
         const key = d.toISOString().slice(0, 10);
         labels.push(key.slice(5));
-        const sum = STATE.transactions
-          .filter(t => String(t.date).slice(0, 10) === key)
-          .reduce((s, t) => s + Number(t.recognizedRevenue || 0), 0);
-        values.push(sum);
+        values.push(calcCashInForDate(key));
       }
 
       const canvas = document.getElementById('salesChart');
@@ -781,10 +846,10 @@
           data: {
             labels,
             datasets: [{
-              label: 'Omzet (Rp)',
+              label: 'Arus Kas Masuk (Rp)',
               data: values,
               backgroundColor: '#2563eb',
-              borderRadius: 6
+              borderRadius: 8
             }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
@@ -890,8 +955,8 @@
 
       document.getElementById('cart-subtotal').textContent = rp(subtotal);
       document.getElementById('cart-total').textContent = rp(total);
-      if (method === 'DP' || method === 'Piutang') {
-        document.getElementById('cart-change-label').textContent = 'Sisa Piutang';
+      if (method === 'DP' || method === 'Belum Lunas' || method === 'Piutang') {
+        document.getElementById('cart-change-label').textContent = 'Belum Lunas';
         document.getElementById('cart-change').textContent = rp(Math.max(0, total - paid));
       } else {
         document.getElementById('cart-change-label').textContent = 'Kembalian';
@@ -917,6 +982,8 @@
         renderDashboard();
         renderPosProducts();
         renderOrders();
+        const dl = document.getElementById('customer-datalist');
+        if (dl) dl.innerHTML = STATE.customers.map(c => `<option value="${c.name}">`).join('');
       };
 
       if (isGAS) {
@@ -1030,10 +1097,14 @@
         let recognizedRevenue = 0, remainingDebt = 0, dpAmount = 0, status = 'Antri';
         if (method === 'Tunai') { recognizedRevenue = total; status = 'Selesai'; }
         else if (method === 'DP') { dpAmount = Math.min(amountPaid, total); recognizedRevenue = dpAmount; remainingDebt = Math.max(0, total - dpAmount); }
-        else if (method === 'Piutang') { remainingDebt = total; }
+        else if (method === 'Belum Lunas' || method === 'Piutang') { remainingDebt = total; }
         const trx = {
           id: 'TRX-' + Date.now(), invoiceNo, date: dateOnly, timestamp: now.toISOString(),
           cashierId: STATE.user.id, cashierName: STATE.user.name,
+          dpById: method === 'DP' ? STATE.user.id : '', dpByName: method === 'DP' ? STATE.user.name : '',
+          takenById: method === 'Tunai' ? STATE.user.id : '', takenBy: method === 'Tunai' ? STATE.user.name : '',
+          takenAt: method === 'Tunai' ? now.toISOString() : '',
+          settlementAmount: 0,
           customerName: payload.customerName, items: payload.items, subtotal, discount, total,
           paymentMethod: method, amountPaid, dpAmount, remainingDebt,
           changeAmount: Math.max(0, amountPaid - total), recognizedRevenue, status, notes: payload.notes
@@ -1044,9 +1115,35 @@
       }
     }
 
+    function openNewCustomerModal() {
+      document.getElementById('cust-new-name').value = document.getElementById('cart-customer').value || '';
+      document.getElementById('cust-new-phone').value = '';
+      document.getElementById('modal-customer').classList.remove('hidden');
+    }
+    function submitNewCustomer() {
+      const name = document.getElementById('cust-new-name').value.trim();
+      const phone = document.getElementById('cust-new-phone').value.trim();
+      if (!name) return toast('Masukkan nama pelanggan!', 'error');
+      const done = () => {
+        document.getElementById('cart-customer').value = name;
+        closeModal('modal-customer');
+        toast('Pelanggan baru disimpan!');
+        refreshData();
+      };
+      if (isGAS) google.script.run.withSuccessHandler(done).saveCustomer({ name, phone }, STATE.user);
+      else {
+        const db = getLocalDB();
+        db.customers.push({ id: 'CUST-' + Date.now(), name, phone, totalTransaksi: 0, totalPiutang: 0 });
+        saveLocalDB(db);
+        done();
+      }
+    }
+
     function showReceipt(trx) {
+      STATE.lastReceiptTrx = trx;
       const items = typeof trx.items === 'string' ? JSON.parse(trx.items) : (trx.itemsJson ? JSON.parse(trx.itemsJson) : trx.items);
       const s = STATE.settings;
+      const methodLabel = trx.paymentMethod === 'Piutang' ? 'Belum Lunas' : trx.paymentMethod;
       let html = `
         <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
           <b style="font-size:13px;">${s.storeName || 'DWI PRINTING'}</b><br>
@@ -1071,58 +1168,204 @@
       });
       html += `</div>
         <div>Total: <span style="float:right;"><b>${rp(trx.total)}</b></span></div>
-        <div>Diskon: <span style="float:right;">${rp(trx.discount)}</span></div>
-        <div>Metode: <span style="float:right;">${trx.paymentMethod}</span></div>
+        ${Number(trx.discount || 0) > 0 ? `<div>Diskon: <span style="float:right;">${rp(trx.discount)}</span></div>` : ''}
+        <div>Metode: <span style="float:right;">${methodLabel}</span></div>
         <div>Dibayar: <span style="float:right;">${rp(trx.amountPaid)}</span></div>
-        ${Number(trx.remainingDebt) > 0 ? `<div>Sisa Piutang: <span style="float:right;"><b>${rp(trx.remainingDebt)}</b></span></div>` : `<div>Kembali: <span style="float:right;">${rp(trx.changeAmount)}</span></div>`}
+        ${Number(trx.remainingDebt) > 0 ? `<div>Belum Lunas: <span style="float:right;"><b>${rp(trx.remainingDebt)}</b></span></div>` : `<div>Kembali: <span style="float:right;">${rp(trx.changeAmount)}</span></div>`}
         <div style="text-align:center; border-top:1px dashed #000; margin-top:8px; padding-top:6px;">
           ${(s.receiptFooter || 'Terima kasih!').replace(/\n/g, '<br>')}
         </div>
       `;
       document.getElementById('thermal-receipt-area').innerHTML = html;
       document.getElementById('modal-receipt').classList.remove('hidden');
+      lucide.createIcons();
     }
 
-    // ORDERS
-    function setOrderTab(tab) {
-      STATE.currentOrderTab = tab;
-      document.querySelectorAll('.order-tab').forEach(b => {
-        b.className = b.dataset.tab === tab
-          ? 'order-tab px-4 py-2 rounded-xl text-sm font-semibold bg-navy-800 text-white'
-          : 'order-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border';
+    function downloadReceiptJPG() {
+      const area = document.getElementById('thermal-receipt-area');
+      if (!area || typeof html2canvas === 'undefined') return toast('Library JPG belum siap', 'error');
+      html2canvas(area, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `Nota_${STATE.lastReceiptTrx ? STATE.lastReceiptTrx.invoiceNo : 'DwiPrinting'}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+        toast('Nota JPG berhasil diunduh!');
       });
+    }
+
+    async function printBluetoothThermal() {
+      if (!navigator.bluetooth) return toast('Browser tidak mendukung Web Bluetooth. Gunakan Print 55mm.', 'error');
+      try {
+        const text = document.getElementById('thermal-receipt-area').innerText + '\n\n\n';
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb']
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+        const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        for (let i = 0; i < data.length; i += 20) {
+          await characteristic.writeValue(data.slice(i, i + 20));
+        }
+        toast('Berhasil dikirim ke printer Bluetooth!');
+      } catch (err) {
+        toast('Bluetooth dibatalkan atau printer tidak kompatibel.', 'error');
+      }
+    }
+    function toggleDateGroup(dateKey) {
+      STATE.collapsedDates[dateKey] = !STATE.collapsedDates[dateKey];
+      renderOrders();
+    }
+    function toggleUnpaidSummary() {
+      STATE.unpaidCollapsed = !STATE.unpaidCollapsed;
       renderOrders();
     }
 
     function renderOrders() {
       const q = (document.getElementById('order-search').value || '').toLowerCase();
+      const isAdmin = STATE.user && STATE.user.role === 'ADMIN';
       const filtered = STATE.transactions.filter(t => {
         const matchTab = STATE.currentOrderTab === 'Semua' || t.status === STATE.currentOrderTab;
         const matchQ = String(t.invoiceNo).toLowerCase().includes(q) || String(t.customerName).toLowerCase().includes(q);
         return matchTab && matchQ;
       });
-      document.getElementById('orders-container').innerHTML = filtered.map(t => `
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-navy-800">${t.invoiceNo}</span>
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 text-electric-600">${t.status}</span>
-            </div>
-            <p class="text-sm text-slate-600 mt-1">${t.customerName} • ${t.paymentMethod} • ${rp(t.total)}</p>
-            ${Number(t.remainingDebt) > 0 ? `<p class="text-xs font-bold text-rose-600">Sisa Piutang: ${rp(t.remainingDebt)}</p>` : ''}
+
+      const unpaidList = filtered.filter(t => Number(t.remainingDebt || 0) > 0 && t.status !== 'Diambil');
+      const unpaidTotal = unpaidList.reduce((s, t) => s + Number(t.remainingDebt || 0), 0);
+      let html = '';
+
+      if (unpaidList.length > 0) {
+        html += `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden">
+            <button onclick="toggleUnpaidSummary()" class="w-full px-4 py-3 flex justify-between items-center text-left font-bold text-amber-800 text-sm">
+              <span>Order Belum Dibayar / Belum Lunas (${unpaidList.length}) • ${rp(unpaidTotal)}</span>
+              <span class="text-xs">${STATE.unpaidCollapsed ? 'Tampilkan ▼' : 'Sembunyikan ▲'}</span>
+            </button>
+            ${STATE.unpaidCollapsed ? '' : `<div class="px-4 pb-3 space-y-1.5 text-xs text-amber-900">
+              ${unpaidList.map(u => `<div class="flex justify-between"><span>${u.invoiceNo} - ${u.customerName}</span><b>${rp(u.remainingDebt)}</b></div>`).join('')}
+            </div>`}
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            ${t.status !== 'Diambil' ? `<button onclick="processPickup('${t.id}', ${t.remainingDebt})" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold">AMBIL</button>` : ''}
-            <button onclick='showReceipt(${JSON.stringify(t).replace(/'/g, "&apos;")})' class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">Print</button>
+        `;
+      }
+
+      const groups = {};
+      filtered.forEach(t => {
+        const d = String(t.date || '').slice(0, 10) || 'Lainnya';
+        if (!groups[d]) groups[d] = [];
+        groups[d].push(t);
+      });
+
+      const dateKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      if (!dateKeys.length) {
+        document.getElementById('orders-container').innerHTML = '<p class="text-center text-slate-400 py-8 text-sm">Tidak ada pesanan</p>';
+        return;
+      }
+
+      dateKeys.forEach(dateKey => {
+        const isCol = !!STATE.collapsedDates[dateKey];
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+            <button onclick="toggleDateGroup('${dateKey}')" class="w-full px-4 py-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center text-left">
+              <span class="font-bold text-navy-800 text-sm">${dateKey} (${groups[dateKey].length} pesanan)</span>
+              <span class="text-xs font-semibold text-slate-500">${isCol ? 'Expand ▼' : 'Minimize ▲'}</span>
+            </button>
+            ${isCol ? '' : `<div class="p-3 space-y-2.5">
+              ${groups[dateKey].map(t => {
+                const methodLabel = t.paymentMethod === 'Piutang' ? 'Belum Lunas' : t.paymentMethod;
+                const dpInfo = Number(t.dpAmount || 0) > 0
+                  ? `<p class="text-[11px] text-blue-600 font-medium">DP ${rp(t.dpAmount)} masuk akun: <b>${t.dpByName || t.cashierName}</b>${Number(t.settlementAmount || 0) > 0 ? ` • Pelunasan ${rp(t.settlementAmount)} masuk akun: <b>${t.takenBy || '-'}</b>` : ''}</p>`
+                  : '';
+                return `
+                  <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-navy-800">${t.invoiceNo}</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-50 text-electric-600">${t.status}</span>
+                        <span class="text-xs text-slate-500">${methodLabel}</span>
+                      </div>
+                      <p class="text-sm text-slate-700 mt-1">${t.customerName} • <b>${rp(t.total)}</b></p>
+                      ${Number(t.remainingDebt) > 0 ? `<p class="text-xs font-bold text-rose-600">Belum Lunas: ${rp(t.remainingDebt)}</p>` : ''}
+                      ${dpInfo}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select onchange="changeOrderStatus('${t.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                        <option value="Antri" ${t.status === 'Antri' ? 'selected' : ''}>Antri</option>
+                        <option value="Diproses" ${t.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                        <option value="Selesai" ${t.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                        <option value="Diambil" ${t.status === 'Diambil' ? 'selected' : ''}>Diambil</option>
+                      </select>
+                      ${t.status !== 'Diambil' ? `<button onclick="processPickup('${t.id}', ${t.remainingDebt})" class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold">AMBIL</button>` : ''}
+                      <button onclick='showReceipt(${JSON.stringify(t).replace(/'/g, "&apos;")})' class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold">Print</button>
+                      <button onclick='openEditOrderModal(${JSON.stringify({id:t.id, customerName:t.customerName, notes:t.notes||""}).replace(/'/g, "&apos;")})' class="px-3 py-1.5 bg-blue-50 text-electric-600 rounded-xl text-xs font-semibold">Edit</button>
+                      ${isAdmin ? `<button onclick="removeOrder('${t.id}')" class="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs font-semibold">Hapus</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`}
           </div>
-        </div>
-      `).join('') || '<p class="text-center text-slate-400 py-8 text-sm">Tidak ada pesanan</p>';
+        `;
+      });
+
+      document.getElementById('orders-container').innerHTML = html;
+    }
+
+    function changeOrderStatus(id, newStatus) {
+      if (newStatus === 'Diambil') {
+        const trx = STATE.transactions.find(t => t.id === id);
+        return processPickup(id, trx ? trx.remainingDebt : 0);
+      }
+      const done = () => { toast(`Status diubah ke ${newStatus}`); refreshData(); };
+      if (isGAS) google.script.run.withSuccessHandler(done).updateOrderStatus(id, newStatus, 0, STATE.user);
+      else {
+        const db = getLocalDB();
+        const trx = db.transactions.find(t => t.id === id);
+        if (trx) trx.status = newStatus;
+        saveLocalDB(db);
+        done();
+      }
+    }
+
+    function openEditOrderModal(info) {
+      document.getElementById('edit-order-id').value = info.id;
+      document.getElementById('edit-order-customer').value = info.customerName || '';
+      document.getElementById('edit-order-notes').value = info.notes || '';
+      document.getElementById('modal-edit-order').classList.remove('hidden');
+    }
+
+    function submitEditOrder() {
+      const id = document.getElementById('edit-order-id').value;
+      const customerName = document.getElementById('edit-order-customer').value.trim() || 'Umum';
+      const notes = document.getElementById('edit-order-notes').value.trim();
+      const done = () => { closeModal('modal-edit-order'); toast('Pesanan diperbarui!'); refreshData(); };
+      if (isGAS) google.script.run.withSuccessHandler(done).updateOrderInfo(id, customerName, notes, STATE.user);
+      else {
+        const db = getLocalDB();
+        const trx = db.transactions.find(t => t.id === id);
+        if (trx) { trx.customerName = customerName; trx.notes = notes; }
+        saveLocalDB(db);
+        done();
+      }
+    }
+
+    function removeOrder(id) {
+      if (STATE.user.role !== 'ADMIN') return toast('Hanya Admin yang dapat menghapus pesanan.', 'error');
+      const done = () => { toast('Pesanan dihapus'); refreshData(); };
+      if (isGAS) google.script.run.withSuccessHandler(done).deleteTransaction(id, STATE.user);
+      else {
+        const db = getLocalDB();
+        db.transactions = db.transactions.filter(t => t.id !== id);
+        saveLocalDB(db);
+        done();
+      }
     }
 
     function processPickup(id, debt) {
       const paid = Number(debt) || 0;
       const onRes = (res) => {
-        if (res.success) { toast('Pesanan diambil & omzet dicatat!'); refreshData(); }
+        if (res.success) { toast('Pesanan diambil, omzet dicatat & masuk Laporan Penjualan!'); refreshData(); }
         else toast(res.message, 'error');
       };
       if (isGAS) {
@@ -1132,10 +1375,15 @@
         const trx = db.transactions.find(t => t.id === id);
         if (trx) {
           trx.status = 'Diambil';
+          trx.takenAt = new Date().toISOString();
+          trx.takenById = STATE.user.id;
+          trx.takenBy = STATE.user.name;
           if (trx.paymentMethod === 'QRIS' && Number(trx.recognizedRevenue) === 0) {
             trx.recognizedRevenue = Number(trx.total);
+            trx.settlementAmount = Number(trx.total);
             trx.remainingDebt = 0;
-          } else if (trx.paymentMethod === 'DP' || trx.paymentMethod === 'Piutang') {
+          } else if (trx.paymentMethod === 'DP' || trx.paymentMethod === 'Belum Lunas' || trx.paymentMethod === 'Piutang') {
+            trx.settlementAmount = paid;
             trx.recognizedRevenue = Number(trx.recognizedRevenue || 0) + paid;
             trx.remainingDebt = Math.max(0, Number(trx.remainingDebt || 0) - paid);
           }
